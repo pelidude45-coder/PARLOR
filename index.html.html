@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peter's Parlor - Multiplayer Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.1; }
+            50% { opacity: 0.15; }
+        }
+        .glow-1 { animation: pulse-glow 3s ease-in-out infinite; }
+        .glow-2 { animation: pulse-glow 3s ease-in-out infinite 1s; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-900 via-black to-gray-900 text-orange-100 min-h-screen">
+    <!-- Background effects -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-20 left-10 w-64 h-64 bg-orange-600 rounded-full mix-blend-multiply filter blur-3xl glow-1"></div>
+        <div class="absolute bottom-20 right-10 w-96 h-96 bg-orange-800 rounded-full mix-blend-multiply filter blur-3xl glow-2"></div>
+    </div>
+
+    <div class="max-w-6xl mx-auto relative z-10 p-4">
+        <!-- Header -->
+        <div class="text-center mb-8 mt-8">
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <svg class="w-10 h-10 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                </svg>
+                <h1 class="text-5xl font-bold bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
+                    Peter's Parlor
+                </h1>
+                <svg class="w-10 h-10 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                </svg>
+            </div>
+            <p class="text-orange-300/70 text-sm italic">"Welcome to Peter P's distinguished calculation parlor"</p>
+            
+            <!-- Connection Status -->
+            <div id="connectionStatus" class="flex items-center justify-center gap-2 mt-2">
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414"/>
+                </svg>
+                <span class="text-gray-400 text-xs">Connecting...</span>
+            </div>
+        </div>
+
+        <!-- Username Input -->
+        <div id="usernameSection" class="bg-black/50 backdrop-blur border border-orange-900/30 rounded-lg p-6 mb-6 shadow-2xl">
+            <label class="block text-orange-400 mb-2 font-semibold">Enter your name to enter the parlor</label>
+            <input
+                type="text"
+                id="usernameInput"
+                placeholder="Your name..."
+                class="w-full bg-gray-900/70 border border-orange-800/50 rounded px-4 py-3 text-orange-100 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+            />
+        </div>
+
+        <!-- Parlor Controls -->
+        <div id="parlorControls" class="hidden flex gap-4 mb-6 flex-wrap">
+            <button
+                id="createParlorBtn"
+                class="flex items-center gap-2 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-500 hover:to-orange-600 px-6 py-3 rounded-lg font-semibold shadow-lg shadow-orange-900/50 transition-all transform hover:scale-105"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Open New Parlor
+            </button>
+            <button
+                id="joinParlorBtn"
+                class="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 border border-orange-800/50 px-6 py-3 rounded-lg font-semibold transition-all"
+            >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+                Enter Parlor
+            </button>
+        </div>
+
+        <!-- Active Parlor Info -->
+        <div id="parlorInfo" class="hidden bg-black/50 backdrop-blur border border-orange-900/30 rounded-lg p-4 mb-6 shadow-2xl">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h3 class="text-orange-400 font-bold text-lg flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                        </svg>
+                        <span id="parlorName"></span>
+                    </h3>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="text-sm text-orange-300/70">Parlor Code:</span>
+                        <code id="parlorCode" class="bg-orange-950/50 px-3 py-1 rounded text-orange-300 font-mono border border-orange-800/30"></code>
+                        <button id="copyCodeBtn" class="text-orange-400 hover:text-orange-300 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 text-orange-300/70">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span class="text-sm" id="parlorMembers"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Calculator Grid -->
+        <div id="mainContent" class="hidden grid md:grid-cols-2 gap-6">
+            <!-- Calculator -->
+            <div class="bg-black/50 backdrop-blur border border-orange-900/30 rounded-lg p-6 shadow-2xl">
+                <div class="flex items-center gap-2 mb-4">
+                    <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                    </svg>
+                    <h2 class="text-xl font-bold text-orange-400">Peter P's Calculator</h2>
+                </div>
+                
+                <!-- Display -->
+                <div class="bg-gray-900/70 border border-orange-800/50 rounded-lg p-4 mb-4 min-h-[80px] flex items-center justify-end shadow-inner">
+                    <div id="display" class="text-3xl font-mono text-orange-100 break-all text-right">0</div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="grid grid-cols-4 gap-2" id="calcButtons">
+                    <!-- Buttons will be generated by JS -->
+                </div>
+
+                <button
+                    id="clearBtn"
+                    class="w-full mt-2 bg-gray-800/70 hover:bg-gray-700/70 border border-orange-800/30 px-4 py-3 rounded-lg font-semibold transition-all"
+                >
+                    Clear
+                </button>
+            </div>
+
+            <!-- History -->
+            <div class="bg-black/50 backdrop-blur border border-orange-900/30 rounded-lg p-6 shadow-2xl">
+                <h2 class="text-xl font-bold text-orange-400 mb-4">Parlor Ledger</h2>
+                <div id="history" class="space-y-2 max-h-[500px] overflow-y-auto">
+                    <div class="text-orange-300/50 text-center py-8">
+                        <p class="italic">The parlor awaits your calculations...</p>
+                        <p class="text-sm mt-2">— Peter P</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Join Modal -->
+        <div id="joinModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div class="bg-gray-900 border border-orange-800/50 rounded-lg p-6 max-w-md w-full shadow-2xl">
+                <h3 class="text-2xl font-bold text-orange-400 mb-2">Enter a Parlor</h3>
+                <p class="text-orange-300/70 text-sm mb-4 italic">Request entry with your parlor code</p>
+                <input
+                    type="text"
+                    id="joinCodeInput"
+                    placeholder="Enter parlor code..."
+                    maxlength="6"
+                    class="w-full bg-black/50 border border-orange-800/50 rounded px-4 py-3 text-orange-100 mb-4 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 uppercase font-mono"
+                />
+                <div class="flex gap-2">
+                    <button
+                        id="confirmJoinBtn"
+                        class="flex-1 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-500 hover:to-orange-600 px-4 py-3 rounded-lg font-semibold shadow-lg shadow-orange-900/50 transition-all"
+                    >
+                        Enter
+                    </button>
+                    <button
+                        id="cancelJoinBtn"
+                        class="flex-1 bg-gray-800 hover:bg-gray-700 border border-orange-800/30 px-4 py-3 rounded-lg font-semibold transition-all"
+                    >
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-orange-300/50 text-sm">
+            <p class="italic">Est. by Peter P — Where calculations become conversations</p>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, onValue, set, off } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyC1q-xuZ0-k9OS4lV4C_w-Ls3kamBmitiU",
+            authDomain: "parlorserver-ef310.firebaseapp.com",
+            databaseURL: "https://parlorserver-ef310-default-rtdb.firebaseio.com",
+            projectId: "parlorserver-ef310",
+            storageBucket: "parlorserver-ef310.firebasestorage.app",
+            messagingSenderId: "240855422762",
+            appId: "1:240855422762:web:d3eb408af600439b983053",
+            measurementId: "G-F2PQX9F7Q6"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // State
+        let username = localStorage.getItem('parlor_username') || '';
+        let activeParlor = null;
+        let currentDisplay = '0';
+        let parlorListener = null;
+
+        // DOM Elements
+        const usernameInput = document.getElementById('usernameInput');
+        const usernameSection = document.getElementById('usernameSection');
+        const parlorControls = document.getElementById('parlorControls');
+        const mainContent = document.getElementById('mainContent');
+        const display = document.getElementById('display');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const parlorInfo = document.getElementById('parlorInfo');
+        const joinModal = document.getElementById('joinModal');
+
+        // Update connection status
+        connectionStatus.innerHTML = `
+            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"/>
+            </svg>
+            <span class="text-green-400 text-xs">Connected</span>
+        `;
+
+        // Initialize username
+        if (username) {
+            usernameInput.value = username;
+            usernameSection.classList.add('hidden');
+            parlorControls.classList.remove('hidden');
+        }
+
+        usernameInput.addEventListener('change', (e) => {
+            username = e.target.value.trim();
+            if (username) {
+                localStorage.setItem('parlor_username', username);
+                usernameSection.classList.add('hidden');
+                parlorControls.classList.remove('hidden');
+            }
+        });
+
+        // Generate random code
+        function generateCode() {
+            return Math.random().toString(36).substring(2, 8).toUpperCase();
+        }
+
+        // Create parlor
+        document.getElementById('createParlorBtn').addEventListener('click', async () => {
+            if (!username) {
+                alert('Please enter your name first');
+                return;
+            }
+
+            const code = generateCode();
+            const newParlor = {
+                code: code,
+                name: `${username}'s Parlor`,
+                members: [username],
+                calculations: [],
+                createdAt: Date.now()
+            };
+
+            try {
+                const parlorRef = ref(database, `parlors/${code}`);
+                await set(parlorRef, newParlor);
+                
+                activeParlor = { ...newParlor, id: code };
+                currentDisplay = '0';
+                display.textContent = '0';
+                
+                showParlor();
+                listenToParlor(code);
+            } catch (error) {
+                console.error('Error creating parlor:', error);
+                alert('Error creating parlor. Please try again.');
+            }
+        });
+
+        // Join parlor
+        document.getElementById('joinParlorBtn').addEventListener('click', () => {
+            joinModal.classList.remove('hidden');
+        });
+
+        document.getElementById('cancelJoinBtn').addEventListener('click', () => {
+            joinModal.classList.add('hidden');
+            document.getElementById('joinCodeInput').value = '';
+        });
+
+        document.getElementById('confirmJoinBtn').addEventListener('click', async () => {
+            const code = document.getElementById('joinCodeInput').value.toUpperCase();
+            if (!code) return;
+
+            try {
+                const parlorRef = ref(database, `parlors/${code}`);
+                onValue(parlorRef, async (snapshot) => {
+                    const parlorData = snapshot.val();
+                    
+                    if (parlorData) {
+                        if (!parlorData.members.includes(username)) {
+                            parlorData.members.push(username);
+                            await set(parlorRef, parlorData);
+                        }
+
+                        activeParlor = { ...parlorData, id: code };
+                        joinModal.classList.add('hidden');
+                        document.getElementById('joinCodeInput').value = '';
+                        
+                        showParlor();
+                        listenToParlor(code);
+                    } else {
+                        alert('Parlor not found');
+                    }
+                }, { onlyOnce: true });
+            } catch (error) {
+                console.error('Error joining parlor:', error);
+                alert('Error joining parlor. Please try again.');
+            }
+        });
+
+        // Show parlor UI
+        function showParlor() {
+            parlorInfo.classList.remove('hidden');
+            mainContent.classList.remove('hidden');
+            
+            document.getElementById('parlorName').textContent = activeParlor.name;
+            document.getElementById('parlorCode').textContent = activeParlor.id || activeParlor.code;
+            document.getElementById('parlorMembers').textContent = 'Guests: ' + activeParlor.members.join(', ');
+            
+            updateHistory(activeParlor.calculations || []);
+        }
+
+        // Listen to parlor updates
+        function listenToParlor(code) {
+            if (parlorListener) {
+                off(parlorListener);
+            }
+
+            const parlorRef = ref(database, `parlors/${code}`);
+            parlorListener = parlorRef;
+            
+            onValue(parlorRef, (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    activeParlor = { ...data, id: code };
+                    document.getElementById('parlorMembers').textContent = 'Guests: ' + data.members.join(', ');
+                    updateHistory(data.calculations || []);
+                }
+            });
+        }
+
+        // Update history display
+        function updateHistory(calculations) {
+            const historyEl = document.getElementById('history');
+            
+            if (calculations.length === 0) {
+                historyEl.innerHTML = `
+                    <div class="text-orange-300/50 text-center py-8">
+                        <p class="italic">The parlor awaits your calculations...</p>
+                        <p class="text-sm mt-2">— Peter P</p>
+                    </div>
+                `;
+                return;
+            }
+
+            historyEl.innerHTML = calculations.slice().reverse().map(calc => `
+                <div class="bg-gray-900/50 border border-orange-900/30 rounded p-3 hover:border-orange-700/50 transition-colors">
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="text-orange-400 text-sm font-semibold">${calc.user}</span>
+                        <span class="text-orange-300/50 text-xs">${calc.timestamp}</span>
+                    </div>
+                    <div class="font-mono text-sm text-orange-200/70">${calc.expression}</div>
+                    <div class="font-mono text-lg text-orange-300 font-bold">= ${calc.result}</div>
+                </div>
+            `).join('');
+        }
+
+        // Calculator buttons
+        const buttons = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '-', '0', '.', '=', '+'];
+        const calcButtons = document.getElementById('calcButtons');
+
+        buttons.forEach(btn => {
+            const button = document.createElement('button');
+            button.textContent = btn;
+            button.className = btn === '=' 
+                ? 'p-4 rounded-lg font-bold text-lg transition-all transform hover:scale-105 bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-500 hover:to-orange-600 text-white shadow-lg shadow-orange-900/50'
+                : ['+', '-', '×', '÷'].includes(btn)
+                ? 'p-4 rounded-lg font-bold text-lg transition-all transform hover:scale-105 bg-orange-950/50 hover:bg-orange-900/50 text-orange-400 border border-orange-800/30'
+                : 'p-4 rounded-lg font-bold text-lg transition-all transform hover:scale-105 bg-gray-800/70 hover:bg-gray-700/70 text-orange-100 border border-gray-700/50';
+            
+            button.addEventListener('click', () => handleButtonClick(btn));
+            calcButtons.appendChild(button);
+        });
+
+        // Handle button clicks
+        function handleButtonClick(btn) {
+            if (btn === '=') {
+                calculate();
+            } else if (['+', '-', '×', '÷'].includes(btn)) {
+                currentDisplay += ' ' + btn + ' ';
+                display.textContent = currentDisplay;
+            } else {
+                currentDisplay = currentDisplay === '0' ? btn : currentDisplay + btn;
+                display.textContent = currentDisplay;
+            }
+        }
+
+        // Calculate
+        async function calculate() {
+            try {
+                const result = eval(currentDisplay.replace(/×/g, '*').replace(/÷/g, '/'));
+                const calculation = {
+                    expression: currentDisplay,
+                    result: result,
+                    user: username,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+
+                if (activeParlor) {
+                    const newCalculations = [...(activeParlor.calculations || []), calculation];
+                    const parlorRef = ref(database, `parlors/${activeParlor.id}`);
+                    
+                    await set(parlorRef, {
+                        ...activeParlor,
+                        calculations: newCalculations
+                    });
+                }
+
+                currentDisplay = result.toString();
+                display.textContent = currentDisplay;
+            } catch (error) {
+                display.textContent = 'Error';
+                currentDisplay = '0';
+            }
+        }
+
+        // Clear
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            currentDisplay = '0';
+            display.textContent = '0';
+        });
+
+        // Copy code
+        document.getElementById('copyCodeBtn').addEventListener('click', () => {
+            if (activeParlor) {
+                navigator.clipboard.writeText(activeParlor.id || activeParlor.code);
+                const btn = document.getElementById('copyCodeBtn');
+                btn.innerHTML = `
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                    </svg>
+                `;
+                setTimeout(() => {
+                    btn.innerHTML = `
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    `;
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
